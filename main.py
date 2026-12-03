@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """One Emoji for Your Wallet Today — make.fun entry.
 
-Writes exactly one emoji to /output/entry.txt: the low-battery emoji.
+Writes exactly one emoji to entry.txt: the low-battery emoji. The output
+directory honours MAKEFUN_OUTPUT_DIR when set (falling back to /output),
+and the file is read back after writing to verify it round-trips exactly.
 
 Chosen emoji: U+1FAAB LOW BATTERY
 
@@ -32,7 +34,8 @@ import os
 
 EMOJI = "\U0001faab"  # LOW BATTERY
 
-OUTPUT_PATH = "/output/entry.txt"
+# Honor the kit's output directory when provided, fall back to /output.
+OUTPUT_PATH = os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt")
 
 
 def main() -> None:
@@ -40,6 +43,11 @@ def main() -> None:
     # Exactly one emoji, no trailing newline, no extra whitespace.
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(EMOJI)
+    # Round-trip verification: read the file back and confirm it holds
+    # exactly the one emoji and nothing else.
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    assert written == EMOJI, f"entry.txt mismatch: {written!r} != {EMOJI!r}"
 
 
 if __name__ == "__main__":
